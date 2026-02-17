@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial=" 1.0">
+    <title>Escolhas que Constroem</title>
+    <meta name="description" content="Uma experiência interativa sobre como nossas escolhas moldam nosso futuro">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Orbitron:wght@700;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <!-- MediaPipe Hands -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+
+<body>
+    <!-- Particles Background -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Gesture Control Indicator -->
+    <div class="gesture-control-indicator" id="gestureIndicator" onclick="toggleGestureControl()"
+        title="Controle por gestos inativo - Clique para ativar">
+        <svg class="hand-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9 11V6C9 4.89543 9.89543 4 11 4C12.1046 4 13 4.89543 13 6V11" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" />
+            <path
+                d="M9 11V8C9 6.89543 8.10457 6 7 6C5.89543 6 5 6.89543 5 8V13C5 17.4183 8.58172 21 13 21H14C18.4183 21 22 17.4183 22 13V10C22 8.89543 21.1046 8 20 8C18.8954 8 18 8.89543 18 10V11"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <path d="M13 11V5C13 3.89543 13.8954 3 15 3C16.1046 3 17 3.89543 17 5V11" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <div class="pulse-ring"></div>
+        <div class="gesture-feedback" id="gestureFeedback"></div>
+    </div>
+
+    <!-- Hidden camera elements -->
+    <video id="gestureVideo" style="display: none;" playsinline></video>
+    <canvas id="gestureCanvas" style="display: none;"></canvas>
+
+    <!-- Indicadores Visuais (Hidden initially) -->
+    <div class="indicators" id="indicators">
+        <div class="indicator responsibility">
+            <div class="indicator-label">Responsabilidade</div>
+            <div class="indicator-bar">
+                <div class="indicator-fill" id="responsibilityBar"></div>
+            </div>
+            <div class="indicator-value" id="responsibilityValue">50%</div>
+        </div>
+        <div class="indicator negligence">
+            <div class="indicator-label">Negligência</div>
+            <div class="indicator-bar">
+                <div class="indicator-fill" id="negligenceBar"></div>
+            </div>
+            <div class="indicator-value" id="negligenceValue">50%</div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Tela Inicial -->
+        <section class="screen active" id="welcomeScreen">
+            <div class="logo-container">
+                <h1 class="main-title">Escolhas que Constroem</h1>
+                <div class="title-underline"></div>
+            </div>
+
+            <div class="quote-container">
+                <div class="quote-icon">"</div>
+                <p class="quote-text">
+                    A preguiça é apenas descanso ou pode gerar consequências maiores?
+                </p>
+                <div class="quote-icon closing">"</div>
+            </div>
+
+            <button class="btn-primary" onclick="showInfoScreen()">
+                <span class="btn-text">Iniciar Jornada</span>
+                <span class="btn-glow"></span>
+            </button>
+
+            <div class="credits">
+                Feito por <span class="highlight">Eduardo, Lucas e Yago</span>
+            </div>
+        </section>
+
+        <!-- Tela Informativa -->
+        <section class="screen" id="infoScreen">
+            <div class="info-container">
+                <h2 class="info-title">A Preguiça e suas Consequências</h2>
+
+                <div class="page-indicator">
+                    <span id="currentInfoPage">1</span> / <span id="totalInfoPages">6</span>
+                </div>
+
+                <div class="info-pages">
+                    <!-- Page 1 -->
+                    <div class="info-page active" data-page="1">
+                        <div class="info-paragraph">
+                            <p>A preguiça é frequentemente entendida como a falta de disposição para realizar tarefas e
+                                cumprir responsabilidades. Diferente do descanso, que é necessário para a saúde física e
+                                mental, a preguiça envolve evitar deveres mesmo quando há condições de realizá-los. Ela
+                                pode afetar tanto a vida pessoal quanto a convivência em sociedade.</p>
+                        </div>
+                    </div>
+
+                    <!-- Page 2 -->
+                    <div class="info-page" data-page="2">
+                        <div class="info-paragraph">
+                            <p>Em diversas tradições religiosas, a preguiça é vista como um comportamento que impede o
+                                desenvolvimento dos talentos e das virtudes. No Cristianismo, por exemplo, ela é
+                                associada à ideia de negligência espiritual, quando a pessoa deixa de agir corretamente
+                                por comodidade ou desinteresse.</p>
+                        </div>
+                    </div>
+
+                    <!-- Page 3 -->
+                    <div class="info-page" data-page="3">
+                        <div class="info-paragraph">
+                            <p>Quando alguém deixa de cumprir suas responsabilidades, as consequências podem aparecer
+                                rapidamente. Trabalhos atrasam, estudos ficam prejudicados e compromissos são
+                                esquecidos. Aos poucos, a falta de esforço pode gerar dificuldades maiores, como perda
+                                de oportunidades e conflitos com outras pessoas.</p>
+                        </div>
+                    </div>
+
+                    <!-- Page 4 -->
+                    <div class="info-page" data-page="4">
+                        <div class="info-paragraph">
+                            <p>Além disso, a preguiça não afeta apenas quem a pratica. Em uma comunidade, cada pessoa
+                                tem um papel importante. Se muitos deixam de colaborar, o grupo inteiro sofre. Por isso,
+                                a responsabilidade é considerada um valor essencial para a convivência harmoniosa.</p>
+                        </div>
+                    </div>
+
+                    <!-- Page 5 -->
+                    <div class="info-page" data-page="5">
+                        <div class="info-paragraph">
+                            <p>É importante diferenciar preguiça de cansaço. O descanso é necessário para recuperar as
+                                energias e manter o equilíbrio. Já a preguiça ocorre quando alguém evita agir mesmo
+                                sabendo que deveria cumprir suas obrigações.</p>
+                        </div>
+                    </div>
+
+                    <!-- Page 6 -->
+                    <div class="info-page" data-page="6">
+                        <div class="info-paragraph highlight-box">
+                            <p>Superar a preguiça exige disciplina, organização e propósito. Quando a pessoa estabelece
+                                metas e assume compromisso com suas tarefas, desenvolve maturidade e fortalece seu
+                                caráter. O esforço constante contribui para o crescimento pessoal e para o bem coletivo.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="navigation-buttons">
+                    <button class="btn-nav btn-prev" onclick="previousInfoPage()" id="infoPrevBtn" disabled>
+                        <span class="btn-text">← Anterior</span>
+                    </button>
+                    <button class="btn-nav btn-next" onclick="nextInfoPage()" id="infoNextBtn">
+                        <span class="btn-text">Próximo →</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Telas de Situações -->
+        <section class="screen" id="situationScreen">
+            <div class="situation-container">
+                <div class="situation-number" id="situationNumber">Situação 1</div>
+                <h2 class="situation-title" id="situationTitle"></h2>
+                <p class="situation-description" id="situationDescription"></p>
+
+                <div class="choices">
+                    <button class="choice-btn choice-a" id="choiceA" onclick="makeChoice('A')">
+                        <div class="choice-letter">A</div>
+                        <div class="choice-text" id="choiceAText"></div>
+                        <div class="choice-glow"></div>
+                    </button>
+
+                    <button class="choice-btn choice-b" id="choiceB" onclick="makeChoice('B')">
+                        <div class="choice-letter">B</div>
+                        <div class="choice-text" id="choiceBText"></div>
+                        <div class="choice-glow"></div>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tela de Consequência -->
+        <section class="screen" id="consequenceScreen">
+            <div class="consequence-container">
+                <div class="consequence-icon" id="consequenceIcon"></div>
+                <h2 class="consequence-title" id="consequenceTitle"></h2>
+                <p class="consequence-description" id="consequenceDescription"></p>
+                <div class="consequence-explanation" id="consequenceExplanation"></div>
+
+                <button class="btn-secondary" onclick="nextSituation()">
+                    <span class="btn-text">Continuar</span>
+                </button>
+            </div>
+        </section>
+
+
+        <!-- Tela Final -->
+        <section class="screen" id="finalScreen">
+            <div class="final-container">
+                <h2 class="final-title">Sua Jornada</h2>
+                <div class="final-subtitle" id="finalSubtitle"></div>
+
+                <div class="final-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-label">Escolhas Responsáveis</div>
+                        <div class="stat-value" id="responsibleChoices">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⚠️</div>
+                        <div class="stat-label">Escolhas Negligentes</div>
+                        <div class="stat-value" id="negligentChoices">0</div>
+                    </div>
+                </div>
+
+                <div class="final-message" id="finalMessage"></div>
+
+                <div class="reflection-box">
+                    <h3 class="reflection-title">💡 Reflexão</h3>
+                    <p class="reflection-text">
+                        <strong>Descanso vs. Preguiça:</strong> Descansar é essencial para recarregar as energias e
+                        manter a saúde mental.
+                        Preguiça é evitar responsabilidades e deixar compromissos importantes de lado, gerando
+                        consequências negativas.
+                    </p>
+                    <p class="reflection-text">
+                        <strong>Disciplina:</strong> Pequenas escolhas diárias constroem grandes resultados.
+                        A disciplina não é sobre ser perfeito, mas sobre fazer escolhas conscientes que nos aproximam de
+                        nossos objetivos.
+                    </p>
+                </div>
+
+                <button class="btn-primary" onclick="restart()">
+                    <span class="btn-text">Recomeçar</span>
+                </button>
+
+                <div class="credits final-credits">
+                    Feito por <span class="highlight">Eduardo, Lucas e Yago</span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="gesture-control.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
